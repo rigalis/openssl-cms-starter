@@ -68,10 +68,26 @@ static int do_cms(const unsigned char *data, size_t len)
     in = BIO_new_mem_buf(data, (int)len);
     if (in == NULL)
         goto end;
-    if (len >= 5 && memcmp(data, "-----", 5) == 0)
-        cms = PEM_read_bio_CMS(in, NULL, NULL, NULL);
-    else
+    if (len >= 5 && memcmp(data, "-----", 5) == 0) {
+        /* pem input: decode to der first, then parse it the same way */
+        char *name = NULL, *header = NULL;
+        unsigned char *der = NULL;
+        long der_len = 0;
+
+        if (PEM_read_bio(in, &name, &header, &der, &der_len) == 1) {
+            BIO *der_bio = BIO_new_mem_buf(der, (int)der_len);
+
+            if (der_bio != NULL) {
+                cms = d2i_CMS_bio(der_bio, NULL);
+                BIO_free(der_bio);
+            }
+        }
+        OPENSSL_free(name);
+        OPENSSL_free(header);
+        OPENSSL_free(der);
+    } else {
         cms = d2i_CMS_bio(in, NULL);
+    }
     if (cms == NULL)
         goto end;
 
