@@ -66,7 +66,9 @@ cc -g -O1 --coverage -fsanitize=address \
     -I"$SRC/include" -L"$SRC" -lcrypto -ldl -pthread
 
 rm -f "$ROOT/cms_harness"
-make -C "$ROOT" OPENSSL_DIR="$SRC" OPENSSL_LIBDIR="$SRC" cms_harness
+make -C "$ROOT" OPENSSL_DIR="$SRC" OPENSSL_LIBDIR="$SRC" \
+    CFLAGS="-g -O1 --coverage -fsanitize=address -fno-omit-frame-pointer" \
+    cms_harness
 cp "$ROOT/cms_harness" "$WORK/cms_harness"
 
 cd "$ROOT"
