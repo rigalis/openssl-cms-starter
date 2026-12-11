@@ -65,16 +65,18 @@ cc -g -O1 --coverage -fsanitize=address \
     "$SRC/fuzz/cms.c" "$WORK/stock_main.c" -o "$WORK/stock_cms" \
     -I"$SRC/include" -L"$SRC" -lcrypto -ldl -pthread
 
+rm -f "$ROOT/cms_harness"
 make -C "$ROOT" OPENSSL_DIR="$SRC" OPENSSL_LIBDIR="$SRC" cms_harness
 cp "$ROOT/cms_harness" "$WORK/cms_harness"
 
 cd "$ROOT"
+rm -f "$SRC/crypto/evp/libcrypto-lib-evp_lib.gcda"
 echo "--- stock cms.c driver on the regression input ---"
 "$WORK/stock_cms" encDataWithTooLongIV.pem
 echo "stock driver exited 0"
 
 cd "$SRC"
-gcov crypto/evp/evp_lib.c >/dev/null
+gcov crypto/evp/libcrypto-lib-evp_lib.gcno >/dev/null
 cp evp_lib.c.gcov "$WORK/stock_evp_lib.gcov"
 echo "--- evp_cipher_get_asn1_aead_params, stock driver ---"
 sed -n '/evp_cipher_get_asn1_aead_params/,/^}/p' "$WORK/stock_evp_lib.gcov"
